@@ -124,9 +124,6 @@
                 showInstallGuide: !!installGuide && !guideDismissed,
                 toast: '',
                 toastTimer: null,
-                gameSheet: false,
-                logoTaps: 0,
-                logoTapTimer: null,
 
                 init() {
                     window.addEventListener('online', () => { this.online = true; });
@@ -153,22 +150,6 @@
                 },
                 openInExternalBrowser() {
                     window.openInExternalBrowser();
-                },
-                // 로고를 연달아 6번 누르면 게임 고르기 팝업을 엽니다 (1초 넘게 쉬면 처음부터).
-                // 홈에서는 누를 때마다 새로고침되면 셀 수 없어서, 이동 대신 맨 위로 올립니다.
-                tapLogo(event) {
-                    if (event.ctrlKey || event.metaKey || event.shiftKey) return;
-                    if (location.pathname !== event.currentTarget.pathname) return;
-                    event.preventDefault();
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                    clearTimeout(this.logoTapTimer);
-                    this.logoTaps += 1;
-                    if (this.logoTaps >= 6) {
-                        this.logoTaps = 0;
-                        this.gameSheet = true;
-                        return;
-                    }
-                    this.logoTapTimer = setTimeout(() => { this.logoTaps = 0; }, 1000);
                 },
                 showToast(message) {
                     this.toast = message;
@@ -206,7 +187,7 @@
         <header class="pt-safe sticky top-0 z-40 bg-slate-100/90 backdrop-blur-md dark:bg-slate-950/90">
             <div class="flex h-14 items-center justify-between pl-5 pr-3">
                 <h1 class="truncate text-xl font-bold tracking-tight text-slate-900 dark:text-white">
-                    {% block app_title %}<a href="{% url 'home' %}" @click="$store.ui.tapLogo($event)" class="touch-manipulation select-none text-brand-600 dark:text-brand-400">Into Church</a>{% endblock %}
+                    {% block app_title %}<a href="{% url 'home' %}" class="text-brand-600 dark:text-brand-400">Into Church</a>{% endblock %}
                 </h1>
                 <div class="flex shrink-0 items-center gap-1">
                     <button type="button" x-show="$store.ui.canInstall" x-cloak @click="$store.ui.install()"
@@ -235,9 +216,6 @@
             {% block content %}
             {% endblock %}
         </main>
-
-        <!-- 숨은 게임 고르기 팝업 (로고 6번 누르기) -->
-        {% include 'ministry/partials/game_sheet.html' %}
 
         <!-- 알림 메시지 -->
         <div x-show="$store.ui.toast" x-cloak x-transition.opacity
