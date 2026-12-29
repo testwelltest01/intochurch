@@ -23,6 +23,11 @@ class TabPageTests(TestCase):
                 self.assertEqual(response.status_code, 200)
                 self.assertContains(response, 'aria-label="주요 메뉴"')
 
+    def test_logo_opens_game_sheet(self):
+        response = self.client.get(reverse('home'))
+        self.assertContains(response, '$store.ui.tapLogo($event)')
+        self.assertContains(response, 'https://testwelltest01.github.io/simya-post-office/')
+
     def test_active_tab_is_marked(self):
         response = self.client.get(reverse('finance'))
         self.assertContains(response, 'aria-current="page"', count=1)
